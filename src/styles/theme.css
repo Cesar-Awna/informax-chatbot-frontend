@@ -1,0 +1,125 @@
+/* =============================================================
+   TOKENS DE DISEÑO — ÚNICA FUENTE DE VERDAD DEL ESTILO
+   Cambia aquí colores, tipografía y espaciados y se propaga a
+   todo el panel. Estilo neutro/sobrio por defecto.
+   ============================================================= */
+:root {
+  /* Paleta neutra (slate). Cambia --accent para el color de marca. */
+  --bg:           #f7f8fa;
+  --surface:      #ffffff;
+  --surface-2:    #f1f3f5;
+  --border:       #e3e6ea;
+  --border-strong:#cbd2d9;
+
+  --text:         #1c2530;
+  --text-soft:    #5b6673;
+  --text-faint:   #8a95a1;
+
+  --accent:       #2f4a6b;   /* color principal — se sobreescribe con el color de la empresa */
+  --accent-soft:  color-mix(in srgb, var(--accent) 12%, white);
+  --accent-text:  #ffffff;
+
+  --success:      #2e7d5b;
+  --warning:      #b7791f;
+  --danger:       #b23b3b;
+
+  /* Tipografía */
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+  --fs-2xl: 26px;
+  --fw-normal: 400;
+  --fw-medium: 500;
+  --fw-bold: 600;
+
+  /* Espaciado */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-8: 48px;
+
+  /* Formas */
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgba(16,24,40,.06);
+  --shadow: 0 4px 16px rgba(16,24,40,.08);
+
+  /* Layout */
+  --sidebar-w: 240px;
+  --header-h: 60px;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body {
+  font-family: var(--font);
+  font-size: var(--fs-md);
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+button { font-family: inherit; cursor: pointer; }
+input, textarea, select { font-family: inherit; }
+
+/* ── Utilidades / componentes base reutilizables ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: var(--sp-5);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: var(--sp-2);
+  padding: 9px 16px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong); background: var(--surface);
+  color: var(--text); font-weight: var(--fw-medium); font-size: var(--fs-md);
+  transition: background .15s, border-color .15s;
+}
+.btn:hover { background: var(--surface-2); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.btn-primary:hover { filter: brightness(1.08); background: var(--accent); }
+.btn-danger { color: var(--danger); border-color: var(--danger); background: transparent; }
+.btn-sm { padding: 5px 10px; font-size: var(--fs-sm); }
+.input, .textarea, .select {
+  width: 100%; padding: 9px 12px; border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm); background: var(--surface); color: var(--text);
+  font-size: var(--fs-md);
+}
+.input:focus, .textarea:focus, .select:focus { outline: none; border-color: var(--accent); }
+.label { display: block; font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--text-soft); margin-bottom: var(--sp-2); }
+.field { margin-bottom: var(--sp-4); }
+.badge {
+  display: inline-block; padding: 2px 9px; border-radius: 999px;
+  font-size: var(--fs-xs); font-weight: var(--fw-medium);
+  background: var(--surface-2); color: var(--text-soft);
+}
+.h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; margin: 0 0 var(--sp-2); }
+.h2 { font-size: var(--fs-xl); font-weight: 700; letter-spacing: -0.02em; margin: 0 0 var(--sp-4); }
+.muted { color: var(--text-faint); }
+
+/* Etiqueta "eyebrow" (estilo demo) */
+.eyebrow {
+  font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--text-faint); font-weight: var(--fw-medium); margin-bottom: var(--sp-2);
+}
+.eyebrow .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 6px; vertical-align: middle; }
+
+/* Halo decorativo (glow de color de la marca) */
+.halo {
+  position: fixed; top: -140px; right: -120px; width: 320px; height: 320px;
+  border-radius: 50%; background: var(--accent); opacity: 0.10;
+  pointer-events: none; filter: blur(8px); z-index: 0;
+}
+.table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.table th { text-align: left; color: var(--text-soft); font-weight: var(--fw-medium); padding: var(--sp-3); border-bottom: 1px solid var(--border); }
+.table td { padding: var(--sp-3); border-bottom: 1px solid var(--border); }
+.table tr:hover td { background: var(--surface-2); }
