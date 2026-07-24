@@ -6,6 +6,13 @@ import api from '../api/client.js';
 const STATUS = { active: 'Abierta', closed: 'Cerrada', spam: 'Spam' };
 const OUTCOME = { lead: 'Lead', appointment: 'Cita', quote: 'Cotización', order: 'Pedido', none: '' };
 
+function formatPhone(raw) {
+  const d = (raw || '').replace(/\D/g, '');
+  if (d.length === 11 && d.startsWith('569')) return `+56 9 ${d.slice(3, 7)} ${d.slice(7)}`;
+  if (d.length >= 8) return `+${d}`;
+  return raw;
+}
+
 export default function ConversacionDetalle() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -33,7 +40,12 @@ export default function ConversacionDetalle() {
           <div className="muted" style={{ fontSize: 'var(--fs-sm)' }}>
             {c.leadInfo?.email || c.leadInfo?.phone || c.visitorId} · {c.messageCount} mensajes · iniciada {fmt(c.startedAt)}
           </div>
-          <div style={{ marginTop: 6, display: 'flex', gap: 6 }}>
+          <div style={{ marginTop: 6, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            {(c.channel === 'whatsapp' || (c.visitorId || '').startsWith('wa:')) && (
+              <span className="badge" style={{ background: 'rgba(37,211,102,0.14)', color: '#1da851' }}>
+                WhatsApp{(c.visitorMetadata?.phone || c.leadInfo?.phone) ? ` · ${formatPhone(c.visitorMetadata?.phone || c.leadInfo?.phone)}` : ` · ${formatPhone((c.visitorId || '').replace(/^wa:/, ''))}`}
+              </span>
+            )}
             <span className="badge">{STATUS[c.status]}</span>
             {c.outcome && c.outcome !== 'none' && <span className="badge" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>{OUTCOME[c.outcome]}</span>}
           </div>
