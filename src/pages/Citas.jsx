@@ -82,19 +82,39 @@ function Lista() {
   const qc = useQueryClient();
   const { data: appts = [] } = useQuery({ queryKey: ['appointments'], queryFn: async () => (await api.get('/api/appointments')).data.appointments });
   const update = useMutation({ mutationFn: ({ id, status }) => api.patch(`/api/appointments/${id}`, { status }), onSuccess: () => qc.invalidateQueries({ queryKey: ['appointments'] }) });
+  const reschedule = useMutation({
+    mutationFn: ({ id, scheduledAt }) => api.patch(`/api/appointments/${id}`, { scheduledAt }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['appointments'] }),
+    onError: (e) => alert(e.response?.data?.message || 'No se pudo reprogramar'),
+  });
   const fmt = (d) => new Date(d).toLocaleString('es-CL', { dateStyle: 'medium', timeStyle: 'short' });
+
+  const onReschedule = (a) => {
+    const cur = new Date(a.scheduledAt);
+    const curDate = new Intl.DateTimeFormat('en-CA').format(cur); // YYYY-MM-DD
+    const curTime = cur.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false });
+    const date = window.prompt('Nueva fecha (AAAA-MM-DD):', curDate);
+    if (!date) return;
+    const time = window.prompt('Nueva hora (HH:MM, 24h):', curTime);
+    if (!time) return;
+    const dt = new Date(`${date}T${time}:00`);
+    if (isNaN(dt.getTime())) { alert('Fecha u hora inválida'); return; }
+    reschedule.mutate({ id: a._id, scheduledAt: dt.toISOString() });
+  };
+
   return (
     <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
       <table className="table">
-        <thead><tr><th>Fecha y hora</th><th>Cliente</th><th>Contacto</th><th>Motivo</th><th>Estado</th></tr></thead>
+        <thead><tr><th>Fecha y hora</th><th>Cliente</th><th>Contacto</th><th>Motivo</th><th>Estado</th><th></th></tr></thead>
         <tbody>
           {appts.map((a) => (
             <tr key={a._id}>
               <td>{fmt(a.scheduledAt)}</td><td>{a.customerName || '—'}</td><td>{a.customerEmail || a.customerPhone || '—'}</td><td className="muted">{a.reason || '—'}</td>
               <td><select className="select" style={{ width: 'auto', padding: '4px 8px' }} value={a.status} onChange={(e) => update.mutate({ id: a._id, status: e.target.value })}>{STATUS.map((s) => <option key={s} value={s}>{LABEL[s]}</option>)}</select></td>
+              <td><button className="btn btn-sm" onClick={() => onReschedule(a)} disabled={a.status === 'cancelled'}>Reprogramar</button></td>
             </tr>
           ))}
-          {!appts.length && <tr><td colSpan={5} className="muted" style={{ textAlign: 'center', padding: 'var(--sp-6)' }}>Sin citas todavía</td></tr>}
+          {!appts.length && <tr><td colSpan={6} className="muted" style={{ textAlign: 'center', padding: 'var(--sp-6)' }}>Sin citas todavía</td></tr>}
         </tbody>
       </table>
     </div>
