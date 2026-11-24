@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -8,7 +8,18 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [expired, setExpired] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  // Aviso cuando la sesión expiró (lo marca el interceptor de la API).
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem('panel_session_expired')) {
+        setExpired(true);
+        sessionStorage.removeItem('panel_session_expired');
+      }
+    } catch (_) {}
+  }, []);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -32,6 +43,12 @@ export default function Login() {
         <p className="muted" style={{ textAlign: 'center', marginTop: 0, marginBottom: 'var(--sp-5)' }}>
           Ingresa para administrar tu asistente
         </p>
+
+        {expired && (
+          <div style={{ background: 'var(--accent-soft, rgba(37,99,235,0.1))', color: 'var(--accent, #2563eb)', fontSize: 'var(--fs-sm)', padding: 'var(--sp-3)', borderRadius: 'var(--radius, 8px)', marginBottom: 'var(--sp-4)', textAlign: 'center' }}>
+            Tu sesión expiró. Por favor inicia sesión nuevamente.
+          </div>
+        )}
 
         <div className="field">
           <label className="label">Correo</label>
